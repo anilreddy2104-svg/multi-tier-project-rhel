@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Portal - Multi-Tier Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 60px auto; padding: 0 20px; }
+    h1 { color: #2c3e50; }
+    #status { color: #888; margin-bottom: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #2c3e50; color: white; }
+    tr:nth-child(even) { background: #f7f7f7; }
+  </style>
+</head>
+<body>
+  <h1>Student Portal</h1>
+  <p id="status">Loading students from the API tier...</p>
+  <table id="table" style="display:none;">
+    <thead><tr><th>ID</th><th>Name</th><th>Course</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/students')
+      .then(r => {
+        if (!r.ok) throw new Error('API returned ' + r.status);
+        return r.json();
+      })
+      .then(data => {
+        const rows = document.getElementById('rows');
+        data.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${s.id}</td><td>${s.name}</td><td>${s.course}</td>`;
+          rows.appendChild(tr);
+        });
+        document.getElementById('status').innerText = 'Loaded from Web Tier -> App Tier -> DB Tier:';
+        document.getElementById('table').style.display = 'table';
+      })
+      .catch(err => {
+        document.getElementById('status').innerText = 'Error reaching API: ' + err.message;
+      });
+  </script>
+</body>
+</html>
